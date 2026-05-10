@@ -1,0 +1,1500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SHARDSTATE — Whitepaper</title>
+<meta name="description" content="SHARDSTATE Whitepaper — A tactical trading card game set in a fractured world controlled by PROTOCOL. Lore, mechanics, clans, cards, FLUX economy.">
+<meta property="og:title" content="SHARDSTATE — Whitepaper">
+<meta property="og:description" content="A tactical TCG set in a fractured, oppressive world. 12 clans. 166 cards. PULSOS economy. PvP combat.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+:root {
+  --bg-0: #08080a;
+  --bg-1: #0e0e12;
+  --bg-2: #14141a;
+  --bg-3: #1a1a22;
+  --bg-4: #22222c;
+  --text-0: #e8e6e3;
+  --text-1: #b0aead;
+  --text-2: #7a7878;
+  --accent: #ff4d4d;
+  --accent-dim: #ff4d4d33;
+  --border: #ffffff0a;
+  --border-light: #ffffff14;
+  --glow: 0 0 40px #ff4d4d18;
+  /* clan colors */
+  --nexus: #6B5CE7;
+  --tidecall: #00B4D8;
+  --ashborn: #FF6B35;
+  --errvoid: #B5179E;
+  --vault: #F7B731;
+  --mycelium: #2ECC71;
+  --ironpact: #E74C3C;
+  --synthos: #3498DB;
+  --loopkin: #9B59B6;
+  --phantom: #1ABC9C;
+  --frequenz: #F39C12;
+  --protocol: #7F8C8D;
+  --titans: #FFD828;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg-0);
+  color: var(--text-0);
+  font-family: 'Inter', system-ui, sans-serif;
+  line-height: 1.7;
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* NOISE OVERLAY */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 9999;
+}
+
+/* SCROLLBAR */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg-0); }
+::-webkit-scrollbar-thumb { background: var(--bg-4); border-radius: 3px; }
+
+/* NAV */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  background: #08080ae6;
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 2rem;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+nav .logo {
+  font-weight: 800;
+  font-size: 1rem;
+  letter-spacing: 0.15em;
+  color: var(--text-0);
+}
+nav .logo span { color: var(--accent); }
+nav .nav-links {
+  display: flex;
+  gap: 1.5rem;
+  list-style: none;
+}
+nav .nav-links a {
+  color: var(--text-2);
+  text-decoration: none;
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  transition: color 0.2s;
+}
+nav .nav-links a:hover { color: var(--text-0); }
+
+/* HERO */
+.hero {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 6rem 2rem 4rem;
+  position: relative;
+  overflow: hidden;
+}
+.hero::before {
+  content: '';
+  position: absolute;
+  top: 30%;
+  left: 50%;
+  width: 600px;
+  height: 600px;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle, var(--accent-dim) 0%, transparent 70%);
+  pointer-events: none;
+}
+.hero-badge {
+  display: inline-block;
+  padding: 0.35rem 1rem;
+  border: 1px solid var(--border-light);
+  border-radius: 100px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--text-2);
+  margin-bottom: 2rem;
+}
+.hero h1 {
+  font-size: clamp(3rem, 8vw, 6rem);
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+  margin-bottom: 1.5rem;
+}
+.hero h1 .red { color: var(--accent); }
+.hero .subtitle {
+  font-size: 1.15rem;
+  color: var(--text-1);
+  max-width: 640px;
+  line-height: 1.8;
+  margin-bottom: 3rem;
+}
+.hero .version {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.75rem;
+  color: var(--text-2);
+  border: 1px solid var(--border);
+  padding: 0.3rem 0.8rem;
+  border-radius: 4px;
+}
+
+/* SECTIONS */
+.section {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 6rem 2rem;
+}
+.section-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 1rem;
+}
+.section h2 {
+  font-size: 2.2rem;
+  font-weight: 800;
+  margin-bottom: 1.5rem;
+  letter-spacing: -0.02em;
+}
+.section p {
+  color: var(--text-1);
+  margin-bottom: 1.25rem;
+  font-size: 1rem;
+}
+.section p strong { color: var(--text-0); font-weight: 600; }
+
+.divider {
+  max-width: 900px;
+  margin: 0 auto;
+  height: 1px;
+  background: var(--border-light);
+}
+
+/* STAT GRID */
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1px;
+  background: var(--border-light);
+  border: 1px solid var(--border-light);
+  border-radius: 8px;
+  overflow: hidden;
+  margin: 2rem 0;
+}
+.stat-card {
+  background: var(--bg-1);
+  padding: 1.5rem;
+}
+.stat-card .num {
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--text-0);
+  font-family: 'JetBrains Mono', monospace;
+}
+.stat-card .label {
+  font-size: 0.8rem;
+  color: var(--text-2);
+  margin-top: 0.25rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* CLAN GRID */
+.clan-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 1px;
+  background: var(--border-light);
+  border: 1px solid var(--border-light);
+  border-radius: 8px;
+  overflow: hidden;
+  margin: 2rem 0;
+}
+.clan-card {
+  background: var(--bg-1);
+  padding: 1.5rem;
+  transition: background 0.2s;
+}
+.clan-card:hover { background: var(--bg-2); }
+.clan-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+.clan-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.clan-name {
+  font-weight: 700;
+  font-size: 0.9rem;
+  letter-spacing: 0.08em;
+}
+.clan-archetype {
+  font-size: 0.75rem;
+  color: var(--text-2);
+  font-style: italic;
+  margin-bottom: 0.5rem;
+}
+.clan-bonus {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  color: var(--text-1);
+  padding: 0.4rem 0.6rem;
+  background: var(--bg-3);
+  border-radius: 4px;
+  margin-top: 0.5rem;
+  border-left: 2px solid;
+}
+.clan-lore {
+  font-size: 0.82rem;
+  color: var(--text-2);
+  line-height: 1.6;
+  margin-top: 0.5rem;
+}
+
+/* CARD TABLE */
+.card-table-wrap {
+  overflow-x: auto;
+  margin: 2rem 0;
+  border: 1px solid var(--border-light);
+  border-radius: 8px;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+}
+thead th {
+  background: var(--bg-2);
+  padding: 0.75rem 1rem;
+  text-align: left;
+  font-weight: 600;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-2);
+  border-bottom: 1px solid var(--border-light);
+  white-space: nowrap;
+}
+tbody td {
+  padding: 0.6rem 1rem;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-1);
+  vertical-align: top;
+}
+tbody tr:hover { background: var(--bg-2); }
+.rarity-C { color: #888; }
+.rarity-U { color: #5dade2; }
+.rarity-R { color: #f5b041; }
+.rarity-M { color: #e74c3c; }
+.rarity-GD { color: #ffd828; }
+.clan-tag {
+  display: inline-block;
+  padding: 0.15rem 0.5rem;
+  border-radius: 3px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: #fff;
+  white-space: nowrap;
+}
+
+/* MECHANIC BLOCKS */
+.mechanic-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1px;
+  background: var(--border-light);
+  border: 1px solid var(--border-light);
+  border-radius: 8px;
+  overflow: hidden;
+  margin: 2rem 0;
+}
+.mechanic-block {
+  background: var(--bg-1);
+  padding: 1.5rem;
+}
+.mechanic-block h4 {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+  color: var(--text-0);
+}
+.mechanic-block p {
+  font-size: 0.82rem;
+  color: var(--text-2);
+  line-height: 1.6;
+  margin-bottom: 0;
+}
+
+/* FLOW DIAGRAM */
+.flow {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  margin: 2rem 0;
+  overflow-x: auto;
+  padding: 1rem 0;
+}
+.flow-step {
+  background: var(--bg-2);
+  border: 1px solid var(--border-light);
+  padding: 1rem 1.5rem;
+  border-radius: 6px;
+  text-align: center;
+  min-width: 140px;
+  flex-shrink: 0;
+}
+.flow-step .step-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem;
+  color: var(--accent);
+  letter-spacing: 0.1em;
+  margin-bottom: 0.3rem;
+}
+.flow-step .step-title {
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+.flow-step .step-desc {
+  font-size: 0.72rem;
+  color: var(--text-2);
+  margin-top: 0.25rem;
+}
+.flow-arrow {
+  color: var(--text-2);
+  font-size: 1.5rem;
+  flex-shrink: 0;
+  padding: 0 0.5rem;
+}
+
+/* ECONOMY SECTION */
+.econ-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 1rem;
+  margin: 2rem 0;
+}
+.econ-card {
+  background: var(--bg-1);
+  border: 1px solid var(--border-light);
+  border-radius: 8px;
+  padding: 1.5rem;
+}
+.econ-card h4 {
+  font-size: 0.9rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+.econ-card p {
+  font-size: 0.82rem;
+  color: var(--text-2);
+  line-height: 1.6;
+  margin-bottom: 0;
+}
+.econ-card .price {
+  font-family: 'JetBrains Mono', monospace;
+  color: var(--vault);
+  font-weight: 600;
+}
+
+/* ABILITY TYPE TAGS */
+.ability-tag {
+  display: inline-block;
+  padding: 0.1rem 0.4rem;
+  border-radius: 3px;
+  font-size: 0.65rem;
+  font-weight: 600;
+  background: var(--bg-3);
+  color: var(--text-1);
+  margin-right: 0.3rem;
+}
+
+/* FOOTER */
+footer {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 4rem 2rem;
+  text-align: center;
+  border-top: 1px solid var(--border-light);
+}
+footer p {
+  color: var(--text-2);
+  font-size: 0.8rem;
+}
+footer .footer-logo {
+  font-weight: 800;
+  font-size: 1.2rem;
+  letter-spacing: 0.15em;
+  color: var(--text-0);
+  margin-bottom: 1rem;
+}
+
+/* RESPONSIVE */
+@media (max-width: 640px) {
+  nav .nav-links { display: none; }
+  .section { padding: 4rem 1.25rem; }
+  .hero h1 { font-size: 2.5rem; }
+  .clan-grid { grid-template-columns: 1fr; }
+  .stat-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* RARITY LEGEND */
+.rarity-legend {
+  display: flex;
+  gap: 1.5rem;
+  margin: 1rem 0;
+  flex-wrap: wrap;
+}
+.rarity-legend span {
+  font-size: 0.75rem;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* TABS for card tables */
+.tab-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin-bottom: 0;
+  border: 1px solid var(--border-light);
+  border-bottom: none;
+  border-radius: 8px 8px 0 0;
+  overflow: hidden;
+  background: var(--bg-2);
+}
+.tab-btn {
+  padding: 0.5rem 1rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-2);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: 'Inter', sans-serif;
+}
+.tab-btn:hover { color: var(--text-0); background: var(--bg-3); }
+.tab-btn.active { color: var(--text-0); background: var(--bg-1); border-bottom: 2px solid var(--accent); }
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+/* TITAN CARDS */
+.titan-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 1px;
+  background: var(--border-light);
+  border: 1px solid var(--border-light);
+  border-radius: 8px;
+  overflow: hidden;
+  margin: 2rem 0;
+}
+.titan-card {
+  background: var(--bg-1);
+  padding: 1.25rem;
+}
+.titan-card h4 {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--titans);
+  margin-bottom: 0.25rem;
+}
+.titan-card .titan-stats {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  color: var(--text-2);
+  margin-bottom: 0.4rem;
+}
+.titan-card .titan-ability {
+  font-size: 0.78rem;
+  color: var(--text-1);
+  margin-bottom: 0.3rem;
+}
+.titan-card .titan-lore {
+  font-size: 0.72rem;
+  color: var(--text-2);
+  font-style: italic;
+}
+.titan-card .titan-unlock {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem;
+  color: var(--accent);
+  margin-top: 0.4rem;
+}
+
+/* GRAND CARDS */
+.grand-tag {
+  display: inline-block;
+  padding: 0.1rem 0.4rem;
+  border-radius: 3px;
+  font-size: 0.65rem;
+  font-weight: 700;
+  background: linear-gradient(135deg, #ffd828, #ff6b35);
+  color: #000;
+}
+
+/* TOC */
+.toc {
+  background: var(--bg-1);
+  border: 1px solid var(--border-light);
+  border-radius: 8px;
+  padding: 2rem;
+  margin: 2rem 0;
+}
+.toc h3 {
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-2);
+  margin-bottom: 1rem;
+}
+.toc ol {
+  list-style: none;
+  counter-reset: toc;
+}
+.toc ol li {
+  counter-increment: toc;
+  margin-bottom: 0.5rem;
+}
+.toc ol li a {
+  color: var(--text-1);
+  text-decoration: none;
+  font-size: 0.9rem;
+  transition: color 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.toc ol li a::before {
+  content: counter(toc, decimal-leading-zero);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  color: var(--accent);
+  font-weight: 600;
+  min-width: 1.5rem;
+}
+.toc ol li a:hover { color: var(--text-0); }
+
+/* BLOCKQUOTE LORE */
+.lore-quote {
+  border-left: 3px solid var(--accent);
+  padding: 1rem 1.5rem;
+  margin: 1.5rem 0;
+  background: var(--bg-1);
+  border-radius: 0 6px 6px 0;
+  font-style: italic;
+  color: var(--text-1);
+  font-size: 0.95rem;
+}
+
+/* INLINE CODE */
+code {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.82em;
+  background: var(--bg-3);
+  padding: 0.15em 0.4em;
+  border-radius: 3px;
+  color: var(--accent);
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">SHARD<span>STATE</span></div>
+  <ul class="nav-links">
+    <li><a href="#lore">Lore</a></li>
+    <li><a href="#clans">Clans</a></li>
+    <li><a href="#mechanics">Mechanics</a></li>
+    <li><a href="#cards">Cards</a></li>
+    <li><a href="#economy">Economy</a></li>
+    <li><a href="#roadmap">Roadmap</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-badge">WHITEPAPER v1.0</div>
+  <h1>SHARD<span class="red">STATE</span></h1>
+  <p class="subtitle">A tactical trading card game set in a fractured world where humanity is exploited through PULSOS, clans fight for survival, and PROTOCOL watches from above.</p>
+  <div class="version">166 CARDS &middot; 12 CLANS &middot; 10 TITANS &middot; 12 GRAND LEGENDARIES</div>
+</section>
+
+<div class="divider"></div>
+
+<!-- TABLE OF CONTENTS -->
+<section class="section">
+  <div class="toc">
+    <h3>Contents</h3>
+    <ol>
+      <li><a href="#lore">The World of Shardstate</a></li>
+      <li><a href="#clans">The 12 Clans + TITANS</a></li>
+      <li><a href="#mechanics">Combat Mechanics</a></li>
+      <li><a href="#cards">Card System &amp; Catalogue</a></li>
+      <li><a href="#abilities">Ability Taxonomy</a></li>
+      <li><a href="#titans-section">TITANS &amp; Grand Legendaries</a></li>
+      <li><a href="#economy">FLUX Economy</a></li>
+      <li><a href="#pvp">PvP &amp; Matchmaking</a></li>
+      <li><a href="#roadmap">Roadmap &amp; Web3 Vision</a></li>
+    </ol>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- 01 LORE -->
+<section class="section" id="lore">
+  <div class="section-label">01 — Lore</div>
+  <h2>The World of Shardstate</h2>
+
+  <p>The world broke. Nobody remembers exactly when — they call it <strong>The Fracture</strong>. What remains is a planet divided into controlled zones, connected by corridors of debris and surveillance. The government — or what's left of it — is called <strong>PROTOCOL</strong>. It doesn't rule through armies. It rules through systems.</p>
+
+  <p>At the center of everything is the <strong>PULSO</strong> — the universal currency of energy. Every citizen carries them. Every action costs them. PULSOS flow upward through the system, extracted from the population in exchange for the right to exist inside the zones. PROTOCOL doesn't need weapons when it controls the energy supply.</p>
+
+  <div class="lore-quote">"Humanity is exploited through PULSOS. PROTOCOL represents government control and invisible system authority. Clans represent different survival strategies."</div>
+
+  <p>But people adapt. In the margins of the controlled world, <strong>12 clans</strong> have formed — each with a different strategy for survival. Some hack the system. Some worship fire. Some fuse with fungi. Some remember a time before everything broke and cling to the relics of that era.</p>
+
+  <p>And then there are the <strong>TITANS</strong> — anomalous figures that don't belong to any faction. They predate the Fracture. Some say they caused it. They are visually wrong, disconnected from the system, godlike and alien. They answer to no one.</p>
+
+  <p>The clans fight for territory, resources, and survival. They fight with <strong>cards</strong> — each one a warrior, a tool, a weapon drawn from their ranks. Battles are resolved through PULSOS spent, powers clashing, abilities triggered. This is not a war of armies. It's a war of information, energy, and timing.</p>
+
+  <p>This is <strong>SHARDSTATE</strong>.</p>
+</section>
+
+<div class="divider"></div>
+
+<!-- 02 CLANS -->
+<section class="section" id="clans">
+  <div class="section-label">02 — Clans</div>
+  <h2>The 12 Clans + TITANS</h2>
+
+  <p>Each clan represents a distinct survival strategy in the fractured world. They differ in <strong>silhouette, material, palette, and mood</strong>. Clans are not cosmetic — each has a unique <strong>bonus</strong> that activates for every card of that clan, shaping gameplay identity.</p>
+
+  <div class="clan-grid">
+    <!-- NEXUS -->
+    <div class="clan-card">
+      <div class="clan-header">
+        <div class="clan-dot" style="background:var(--nexus)"></div>
+        <div class="clan-name" style="color:var(--nexus)">NEXUS ⚡</div>
+      </div>
+      <div class="clan-archetype">Cyberpunk street augmentations</div>
+      <div class="clan-lore">Illegal implants, scrap armor, purple/blue under-skin glow. The first to connect, the first to sell what they were.</div>
+      <div class="clan-bonus" style="border-color:var(--nexus)">−2 ATQ rival (min. 5)</div>
+    </div>
+    <!-- TIDECALL -->
+    <div class="clan-card">
+      <div class="clan-header">
+        <div class="clan-dot" style="background:var(--tidecall)"></div>
+        <div class="clan-name" style="color:var(--tidecall)">TIDECALL 🌊</div>
+      </div>
+      <div class="clan-archetype">Ocean nomads, bioluminescent</div>
+      <div class="clan-lore">Bioluminescent tattoos, waterproof clothing, coral and shell adornments. The sea always gives something back.</div>
+      <div class="clan-bonus" style="border-color:var(--tidecall)">+1 Pulso per round won</div>
+    </div>
+    <!-- ASHBORN -->
+    <div class="clan-card">
+      <div class="clan-header">
+        <div class="clan-dot" style="background:var(--ashborn)"></div>
+        <div class="clan-name" style="color:var(--ashborn)">ASHBORN 🔥</div>
+      </div>
+      <div class="clan-archetype">Pyromaniac religious cult</div>
+      <div class="clan-lore">Burn scars, ember robes, ash-covered skin. The line between skin and fire no longer exists.</div>
+      <div class="clan-bonus" style="border-color:var(--ashborn)">+2 Damage if you win the round</div>
+    </div>
+    <!-- ERRVOID -->
+    <div class="clan-card">
+      <div class="clan-header">
+        <div class="clan-dot" style="background:var(--errvoid)"></div>
+        <div class="clan-name" style="color:var(--errvoid)">ERRVOID 👾</div>
+      </div>
+      <div class="clan-archetype">Nihilist hackers, glitch entities</div>
+      <div class="clan-lore">Glitch patterns, void portals, dark hooded figures. The system rejected them — they rejected it back.</div>
+      <div class="clan-bonus" style="border-color:var(--errvoid)">Cancel rival's ability</div>
+    </div>
+    <!-- VAULT -->
+    <div class="clan-card">
+      <div class="clan-header">
+        <div class="clan-dot" style="background:var(--vault)"></div>
+        <div class="clan-name" style="color:var(--vault)">VAULT 👑</div>
+      </div>
+      <div class="clan-archetype">Post-apocalyptic aristocracy</div>
+      <div class="clan-lore">Bunker luxury, gold, pre-Fracture relics. They never came out of the bunker — the world came down to them.</div>
+      <div class="clan-bonus" style="border-color:var(--vault)">+8 ATQ base (no Pulsos needed)</div>
+    </div>
+    <!-- MYCELIUM -->
+    <div class="clan-card">
+      <div class="clan-header">
+        <div class="clan-dot" style="background:var(--mycelium)"></div>
+        <div class="clan-name" style="color:var(--mycelium)">MYCELIUM 🍄</div>
+      </div>
+      <div class="clan-archetype">Human-fungal fusion</div>
+      <div class="clan-lore">Spores, bark skin, nature reclaiming humanity. The point of no return already passed.</div>
+      <div class="clan-bonus" style="border-color:var(--mycelium)">Poison 1 on round win</div>
+    </div>
+    <!-- IRONPACT -->
+    <div class="clan-card">
+      <div class="clan-header">
+        <div class="clan-dot" style="background:var(--ironpact)"></div>
+        <div class="clan-name" style="color:var(--ironpact)">IRONPACT 💀</div>
+      </div>
+      <div class="clan-archetype">Tribal mercenaries</div>
+      <div class="clan-lore">Salvaged armor, war paint, ruin-made weapons. The contract demands victory, not survival.</div>
+      <div class="clan-bonus" style="border-color:var(--ironpact)">+2 POD if rival has more Damage</div>
+    </div>
+    <!-- SYNTHOS -->
+    <div class="clan-card">
+      <div class="clan-header">
+        <div class="clan-dot" style="background:var(--synthos)"></div>
+        <div class="clan-name" style="color:var(--synthos)">SYNTHOS 🔬</div>
+      </div>
+      <div class="clan-archetype">Techno-utopian scientists</div>
+      <div class="clan-lore">Lab coats, drones, holograms. Controlled optimism — every battle is an experiment.</div>
+      <div class="clan-bonus" style="border-color:var(--synthos)">Copy rival's ability if you win</div>
+    </div>
+    <!-- LOOPKIN -->
+    <div class="clan-card">
+      <div class="clan-header">
+        <div class="clan-dot" style="background:var(--loopkin)"></div>
+        <div class="clan-name" style="color:var(--loopkin)">LOOPKIN ⏳</div>
+      </div>
+      <div class="clan-archetype">Time-displaced warriors</div>
+      <div class="clan-lore">Clock motifs, temporal afterimages. They've seen this moment before — 47 times.</div>
+      <div class="clan-bonus" style="border-color:var(--loopkin)">+1 Pulso per round from round 2</div>
+    </div>
+    <!-- PHANTOM -->
+    <div class="clan-card">
+      <div class="clan-header">
+        <div class="clan-dot" style="background:var(--phantom)"></div>
+        <div class="clan-name" style="color:var(--phantom)">PHANTOM 👁</div>
+      </div>
+      <div class="clan-archetype">Shadow operatives</div>
+      <div class="clan-lore">Cloaking tech, teal energy lines, surveillance drones. What you can't see, you can't stop.</div>
+      <div class="clan-bonus" style="border-color:var(--phantom)">−1 POD to rival (min. 1)</div>
+    </div>
+    <!-- FREQUENZ -->
+    <div class="clan-card">
+      <div class="clan-header">
+        <div class="clan-dot" style="background:var(--frequenz)"></div>
+        <div class="clan-name" style="color:var(--frequenz)">FREQUENZ 🎸</div>
+      </div>
+      <div class="clan-archetype">Post-apocalyptic artists</div>
+      <div class="clan-lore">LED clothing, instruments as weapons, controlled chaos. Art as a weapon of precision.</div>
+      <div class="clan-bonus" style="border-color:var(--frequenz)">+2 Pulsos on KO</div>
+    </div>
+    <!-- PROTOCOL -->
+    <div class="clan-card">
+      <div class="clan-header">
+        <div class="clan-dot" style="background:var(--protocol)"></div>
+        <div class="clan-name" style="color:var(--protocol)">PROTOCOL 🛡</div>
+      </div>
+      <div class="clan-archetype">Government remnants</div>
+      <div class="clan-lore">Pressed uniforms, rank symbols, maintained weapons. The law incarnate — the mandate never ended.</div>
+      <div class="clan-bonus" style="border-color:var(--protocol)">Immune to ability cancellation</div>
+    </div>
+    <!-- TITANS -->
+    <div class="clan-card" style="border-left: 2px solid var(--titans);">
+      <div class="clan-header">
+        <div class="clan-dot" style="background:var(--titans)"></div>
+        <div class="clan-name" style="color:var(--titans)">TITANS 🗿</div>
+      </div>
+      <div class="clan-archetype">Anomalous. Godlike. Non-human.</div>
+      <div class="clan-lore">Visually wrong, less structured than all other clans. They predate the Fracture. Alien and disconnected from the system.</div>
+      <div class="clan-bonus" style="border-color:var(--titans)">Cancels rival TITAN if both play one</div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- 03 MECHANICS -->
+<section class="section" id="mechanics">
+  <div class="section-label">03 — Combat Mechanics</div>
+  <h2>How Combat Works</h2>
+
+  <p>Shardstate is a <strong>1v1 tactical card game</strong> played over <strong>4 rounds</strong>. Each player brings an <strong>8-card deck</strong> built in the Gamehub, then selects a <strong>4-card combat hand</strong> from it. One card is played per round. The player with higher <strong>Attack (ATQ)</strong> wins the round and deals their card's <strong>Damage (DMG)</strong> to the opponent's life.</p>
+
+  <div class="stat-grid">
+    <div class="stat-card"><div class="num">4</div><div class="label">Rounds per match</div></div>
+    <div class="stat-card"><div class="num">8</div><div class="label">Cards per deck</div></div>
+    <div class="stat-card"><div class="num">4</div><div class="label">Combat hand</div></div>
+    <div class="stat-card"><div class="num">12</div><div class="label">Starting Pulsos</div></div>
+    <div class="stat-card"><div class="num">12</div><div class="label">Starting Life</div></div>
+    <div class="stat-card"><div class="num">2</div><div class="label">Card levels</div></div>
+  </div>
+
+  <h3 style="font-size:1.1rem; margin: 2rem 0 1rem;">The Attack Formula</h3>
+  <p>A card's <strong>Attack (ATQ)</strong> each round is calculated as:</p>
+  <div style="background:var(--bg-2); border:1px solid var(--border-light); border-radius:6px; padding:1.25rem; margin:1rem 0; font-family:'JetBrains Mono',monospace; font-size:0.9rem; text-align:center;">
+    ATQ = <span style="color:var(--accent)">Power</span> × ( <span style="color:var(--vault)">Pulsos spent</span> + 1 ) + <span style="color:var(--tidecall)">Modifiers</span>
+  </div>
+  <p>Players secretly allocate <strong>PULSOS</strong> to their card each round. More PULSOS = higher ATQ, but PULSOS are finite (12 total for the match). The player with higher ATQ wins and deals their card's Damage. Resource management is the core strategic layer.</p>
+
+  <h3 style="font-size:1.1rem; margin: 2rem 0 1rem;">Round Flow</h3>
+  <div class="flow">
+    <div class="flow-step"><div class="step-num">PHASE 1</div><div class="step-title">Select Card</div><div class="step-desc">Choose from hand</div></div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step"><div class="step-num">PHASE 2</div><div class="step-title">Spend Pulsos</div><div class="step-desc">Allocate energy</div></div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step"><div class="step-num">PHASE 3</div><div class="step-title">Reveal</div><div class="step-desc">Both cards flip</div></div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step"><div class="step-num">PHASE 4</div><div class="step-title">Resolve</div><div class="step-desc">ATQ comparison</div></div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step"><div class="step-num">PHASE 5</div><div class="step-title">Damage</div><div class="step-desc">Apply effects</div></div>
+  </div>
+
+  <h3 style="font-size:1.1rem; margin: 2rem 0 1rem;">Key Mechanics</h3>
+  <div class="mechanic-grid">
+    <div class="mechanic-block">
+      <h4>PULSOS</h4>
+      <p>Universal energy resource. 12 per match. Spent to multiply your card's Power into Attack. Manage them wisely — overspend early and you're defenseless late.</p>
+    </div>
+    <div class="mechanic-block">
+      <h4>COLAPSO (Fury)</h4>
+      <p>Spend 3 extra Pulsos to add +2 Damage for a devastating strike. High risk, high reward — burns resources fast.</p>
+    </div>
+    <div class="mechanic-block">
+      <h4>CLAN BONUS</h4>
+      <p>Every card has its clan's bonus. These activate automatically and define strategic identity: VAULT gets raw attack, ERRVOID cancels abilities, TIDECALL recovers Pulsos.</p>
+    </div>
+    <div class="mechanic-block">
+      <h4>ABILITIES</h4>
+      <p>Each card has a unique ability — Courage (plays first), Reprisal (plays second), Poison, Regen, Copy, Cancel, Growth, and more. Abilities resolve before or after combat depending on type.</p>
+    </div>
+    <div class="mechanic-block">
+      <h4>STARS (★)</h4>
+      <p>Cards have 2-4 stars. Higher stars = stronger stats but uses more deck budget. Your 8-card deck has a star limit to enforce diversity.</p>
+    </div>
+    <div class="mechanic-block">
+      <h4>KO</h4>
+      <p>Reduce the opponent to 0 life. If both players survive all 4 rounds, the player with more remaining life wins. Ties are resolved by remaining Pulsos.</p>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- 04 CARDS -->
+<section class="section" id="cards">
+  <div class="section-label">04 — Card System</div>
+  <h2>166 Cards. Every One Matters.</h2>
+
+  <p>The card pool consists of <strong>144 clan cards</strong> (12 per clan), <strong>10 TITANS</strong> (free-to-play, account-level unlocks), and <strong>12 Grand Legendaries</strong> (one per clan, mission-unlocked). Every card has two stat levels — <strong>Level 1</strong> and <strong>Max</strong> — providing progression depth.</p>
+
+  <div class="stat-grid">
+    <div class="stat-card"><div class="num">144</div><div class="label">Clan Cards</div></div>
+    <div class="stat-card"><div class="num">10</div><div class="label">TITANS</div></div>
+    <div class="stat-card"><div class="num">12</div><div class="label">Grand Legendaries</div></div>
+    <div class="stat-card"><div class="num">4</div><div class="label">Rarities</div></div>
+  </div>
+
+  <div class="rarity-legend">
+    <span class="rarity-C">● Common</span>
+    <span class="rarity-U">● Uncommon</span>
+    <span class="rarity-R">● Rare</span>
+    <span class="rarity-M">● Mythic</span>
+    <span class="rarity-GD">● Grand</span>
+  </div>
+
+  <p>Each clan has a precise distribution: <strong>4 Common</strong> (2★), <strong>4 Uncommon</strong> (3★), <strong>2 Rare</strong> (4★), <strong>1 Mythic</strong> (4★), plus <strong>1 Grand Legendary</strong> (4★, mission-locked).</p>
+
+  <p>Information priority on every card: <strong>1.</strong> Stats &nbsp; <strong>2.</strong> Clan identity &nbsp; <strong>3.</strong> Ability text &nbsp; <strong>4.</strong> Clan bonus text.</p>
+
+  <!-- CARD TABS -->
+  <div class="tab-nav" id="clanTabs">
+    <button class="tab-btn active" data-tab="nexus" style="color:var(--nexus)">Nexus</button>
+    <button class="tab-btn" data-tab="tidecall" style="color:var(--tidecall)">Tidecall</button>
+    <button class="tab-btn" data-tab="ashborn" style="color:var(--ashborn)">Ashborn</button>
+    <button class="tab-btn" data-tab="errvoid" style="color:var(--errvoid)">Errvoid</button>
+    <button class="tab-btn" data-tab="vault" style="color:var(--vault)">Vault</button>
+    <button class="tab-btn" data-tab="mycelium" style="color:var(--mycelium)">Mycelium</button>
+    <button class="tab-btn" data-tab="ironpact" style="color:var(--ironpact)">Ironpact</button>
+    <button class="tab-btn" data-tab="synthos" style="color:var(--synthos)">Synthos</button>
+    <button class="tab-btn" data-tab="loopkin" style="color:var(--loopkin)">Loopkin</button>
+    <button class="tab-btn" data-tab="phantom" style="color:var(--phantom)">Phantom</button>
+    <button class="tab-btn" data-tab="frequenz" style="color:var(--frequenz)">Frequenz</button>
+    <button class="tab-btn" data-tab="protocol" style="color:var(--protocol)">Protocol</button>
+  </div>
+  <div id="cardTabContent"></div>
+</section>
+
+<div class="divider"></div>
+
+<!-- 05 ABILITIES -->
+<section class="section" id="abilities">
+  <div class="section-label">05 — Ability Taxonomy</div>
+  <h2>Ability Types</h2>
+
+  <p>Every card has a unique ability. Abilities are categorized into types that create the tactical depth of Shardstate. Understanding ability interactions is key to competitive play.</p>
+
+  <div class="mechanic-grid">
+    <div class="mechanic-block">
+      <h4>COURAGE</h4>
+      <p>Activates only if you play first this round. Rewards initiative with bonus Power or Damage.</p>
+    </div>
+    <div class="mechanic-block">
+      <h4>REPRISAL</h4>
+      <p>Activates only if the rival played first. Counter-attacking strategy for reactive players.</p>
+    </div>
+    <div class="mechanic-block">
+      <h4>POISON</h4>
+      <p>Deals damage over time at the start of each round. Stacks with clan bonuses. Devastating in long games.</p>
+    </div>
+    <div class="mechanic-block">
+      <h4>REGEN</h4>
+      <p>Recovers life at the start of each round. Core healing mechanic for sustain-oriented clans.</p>
+    </div>
+    <div class="mechanic-block">
+      <h4>CANCEL ABILITY</h4>
+      <p>Nullifies the rival's card ability. ERRVOID specializes in this — their bonus IS cancel.</p>
+    </div>
+    <div class="mechanic-block">
+      <h4>CANCEL BONUS</h4>
+      <p>Nullifies the rival's clan bonus. Strips identity-defining advantages.</p>
+    </div>
+    <div class="mechanic-block">
+      <h4>COPY ABILITY</h4>
+      <p>Copies the rival's ability. SYNTHOS specializes here — adaptable and unpredictable.</p>
+    </div>
+    <div class="mechanic-block">
+      <h4>PROTECT</h4>
+      <p>Makes your ability or bonus immune to cancellation. Essential counter to ERRVOID and PROTOCOL.</p>
+    </div>
+    <div class="mechanic-block">
+      <h4>BRAWL</h4>
+      <p>Gains power for each ally of the same clan played previously. Rewards mono-clan strategies.</p>
+    </div>
+    <div class="mechanic-block">
+      <h4>TRUST</h4>
+      <p>Bonus Power if you won the previous round. Momentum-based — snowballs into dominance.</p>
+    </div>
+    <div class="mechanic-block">
+      <h4>GROWTH</h4>
+      <p>Gets stronger each round the game continues. Late-game devastation for patient players.</p>
+    </div>
+    <div class="mechanic-block">
+      <h4>BACKLASH</h4>
+      <p>Triggers even on loss — deals damage, applies Poison, or drains Pulsos from the rival. Lose the battle, win the war.</p>
+    </div>
+    <div class="mechanic-block">
+      <h4>KILLSHOT</h4>
+      <p>Extra Damage when the rival has low life. Finisher ability for closing out games.</p>
+    </div>
+    <div class="mechanic-block">
+      <h4>EQUALIZER</h4>
+      <p>Sets your Power equal to the rival's if it benefits you. Levels the playing field.</p>
+    </div>
+    <div class="mechanic-block">
+      <h4>SYMMETRY</h4>
+      <p>Triggers when both cards have equal Power. Rare and powerful — rewards precise Pulso spending.</p>
+    </div>
+    <div class="mechanic-block">
+      <h4>IMPOSE</h4>
+      <p>Choose which card the rival plays this round. The ultimate control ability.</p>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- 06 TITANS & GRANDS -->
+<section class="section" id="titans-section">
+  <div class="section-label">06 — TITANS &amp; Grand Legendaries</div>
+  <h2>Anomalies &amp; Legends</h2>
+
+  <h3 style="font-size:1.1rem; margin: 1rem 0;">TITANS — Free-to-Play Account Unlocks</h3>
+  <p>TITANS are <strong>10 anomalous cards</strong> that don't belong to any clan. They have <strong>no clan bonus</strong> and are not tradeable. Unlocked by reaching specific account levels (5 through 50). Only <strong>one TITAN per deck</strong> is allowed. If both players play a TITAN in the same round, both TITANS cancel each other out.</p>
+
+  <div class="titan-grid">
+    <div class="titan-card">
+      <h4>ATLAS</h4>
+      <div class="titan-stats">★★★ | POD 5→7 | DMG 2→4</div>
+      <div class="titan-ability">Courage: +3 POD if you play first</div>
+      <div class="titan-lore">The general who always attacked first. Never lost the opening battle.</div>
+      <div class="titan-unlock">UNLOCK: Level 5</div>
+    </div>
+    <div class="titan-card">
+      <h4>SELENE</h4>
+      <div class="titan-stats">★★★ | POD 4→7 | DMG 3→5</div>
+      <div class="titan-ability">Healer Aura: recover 1 life at end of every round</div>
+      <div class="titan-lore">The medic who treated everyone for free. No war stopped her.</div>
+      <div class="titan-unlock">UNLOCK: Level 10</div>
+    </div>
+    <div class="titan-card">
+      <h4>THEMIS</h4>
+      <div class="titan-stats">★★★ | POD 5→7 | DMG 3→4</div>
+      <div class="titan-ability">Wisdom Transfer: copy the clan bonus of your highest-star card</div>
+      <div class="titan-lore">The philosopher who understood all clans. None understood him.</div>
+      <div class="titan-unlock">UNLOCK: Level 15</div>
+    </div>
+    <div class="titan-card">
+      <h4>EOS</h4>
+      <div class="titan-stats">★★★ | POD 4→7 | DMG 4→6</div>
+      <div class="titan-ability">Balance: player with less life gains 1 life at round start</div>
+      <div class="titan-lore">The judge. The only one both sides respected.</div>
+      <div class="titan-unlock">UNLOCK: Level 20</div>
+    </div>
+    <div class="titan-card">
+      <h4>CRONOS</h4>
+      <div class="titan-stats">★★★ | POD 6→8 | DMG 3→4</div>
+      <div class="titan-ability">Commander's Aura: all your cards gain +1 POD this round</div>
+      <div class="titan-lore">The last great general. Lost the war, saved all his soldiers.</div>
+      <div class="titan-unlock">UNLOCK: Level 25</div>
+    </div>
+    <div class="titan-card">
+      <h4>HELIOS</h4>
+      <div class="titan-stats">★★★ | POD 4→7 | DMG 5→7</div>
+      <div class="titan-ability">Inspiration: your lowest-Damage card gets +3 DMG this round</div>
+      <div class="titan-lore">The artist whose works survived the Fracture.</div>
+      <div class="titan-unlock">UNLOCK: Level 30</div>
+    </div>
+    <div class="titan-card">
+      <h4>OCEANUS</h4>
+      <div class="titan-stats">★★★ | POD 5→8 | DMG 3→5</div>
+      <div class="titan-ability">Veteran's Stance: +4 POD if you lost 2 rounds in a row</div>
+      <div class="titan-lore">Fought in every war. Survived them all.</div>
+      <div class="titan-unlock">UNLOCK: Level 35</div>
+    </div>
+    <div class="titan-card">
+      <h4>PHOEBE</h4>
+      <div class="titan-stats">★★★ | POD 4→7 | DMG 4→6</div>
+      <div class="titan-ability">Diplomat: cancels the rival's first ability of the match (once)</div>
+      <div class="titan-lore">The diplomat who prevented 7 wars. The 8th, she couldn't.</div>
+      <div class="titan-unlock">UNLOCK: Level 40</div>
+    </div>
+    <div class="titan-card">
+      <h4>HYPERION</h4>
+      <div class="titan-stats">★★★ | POD 6→9 | DMG 4→5</div>
+      <div class="titan-ability">Protector: absorbs up to 2 damage per round</div>
+      <div class="titan-lore">The bodyguard who never failed. Died the one time he wasn't there.</div>
+      <div class="titan-unlock">UNLOCK: Level 45</div>
+    </div>
+    <div class="titan-card">
+      <h4>MNEMOSYNE</h4>
+      <div class="titan-stats">★★★ | POD 7→9 | DMG 5→7</div>
+      <div class="titan-ability">Legacy: all abilities in your deck activate from level 1</div>
+      <div class="titan-lore">The last elected president. Her mandate technically never ended.</div>
+      <div class="titan-unlock">UNLOCK: Level 50</div>
+    </div>
+  </div>
+
+  <h3 style="font-size:1.1rem; margin: 2rem 0 1rem;">Grand Legendaries — One Per Clan</h3>
+  <p><strong>12 Grand Legendary cards</strong> — one for each clan. These are <strong>mission-unlocked</strong>, not tradeable, not NFT. Maximum one copy per player. They represent the most powerful versions of each clan's identity.</p>
+
+  <div class="card-table-wrap">
+    <table>
+      <thead>
+        <tr><th>Name</th><th>Clan</th><th>POD</th><th>DMG</th><th>Ability</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><span class="rarity-GD">RAIJIN</span></td><td><span class="clan-tag" style="background:var(--nexus)">NEXUS</span></td><td>6→9</td><td>4→7</td><td>Overload: −3 ATQ rival. If life &lt;5, double (−6)</td></tr>
+        <tr><td><span class="rarity-GD">RYUJIN</span></td><td><span class="clan-tag" style="background:var(--tidecall)">TIDECALL</span></td><td>5→8</td><td>3→6</td><td>Regen 3 + rival loses 1 life per round won</td></tr>
+        <tr><td><span class="rarity-GD">KAGUTSUCHI</span></td><td><span class="clan-tag" style="background:var(--ashborn)">ASHBORN</span></td><td>6→9</td><td>5→7</td><td>Immolation: if this card loses, deals same damage to rival</td></tr>
+        <tr><td><span class="rarity-GD">YAMIYO</span></td><td><span class="clan-tag" style="background:var(--errvoid)">ERRVOID</span></td><td>7→9</td><td>2→3</td><td>Total Void: cancel ALL rival abilities+bonuses. Cost: −1 life</td></tr>
+        <tr><td><span class="rarity-GD">INARI</span></td><td><span class="clan-tag" style="background:var(--vault)">VAULT</span></td><td>7→9</td><td>4→6</td><td>+10 ATQ + Cancel all rival. Aristocracy unquestioned.</td></tr>
+        <tr><td><span class="rarity-GD">KONOHANA</span></td><td><span class="clan-tag" style="background:var(--mycelium)">MYCELIUM</span></td><td>5→8</td><td>5→7</td><td>Spore Network: each MYCELIUM ally adds Poison 1 (no limit)</td></tr>
+        <tr><td><span class="rarity-GD">HACHIMAN</span></td><td><span class="clan-tag" style="background:var(--ironpact)">IRONPACT</span></td><td>8→10</td><td>4→6</td><td>Blood Contract: damage cannot be reduced. Pure damage.</td></tr>
+        <tr><td><span class="rarity-GD">OMOIKANE</span></td><td><span class="clan-tag" style="background:var(--synthos)">SYNTHOS</span></td><td>6→9</td><td>4→6</td><td>Grand Synthesis: copy strongest rival ability ×2</td></tr>
+        <tr><td><span class="rarity-GD">TSUKUYOMI</span></td><td><span class="clan-tag" style="background:var(--loopkin)">LOOPKIN</span></td><td>6→9</td><td>3→5</td><td>Time Loop: if this card loses, the round replays once</td></tr>
+        <tr><td><span class="rarity-GD">YUREI</span></td><td><span class="clan-tag" style="background:var(--phantom)">PHANTOM</span></td><td>5→8</td><td>2→4</td><td>Absolute Erasure: −5 POD rival. If rival ≤3 POD, eliminate.</td></tr>
+        <tr><td><span class="rarity-GD">BENZAITEN</span></td><td><span class="clan-tag" style="background:var(--frequenz)">FREQUENZ</span></td><td>6→9</td><td>5→6</td><td>Grand Performance: +5 Pulsos on win. If >8, DMG ×2 next round</td></tr>
+        <tr><td><span class="rarity-GD">SUSANOO</span></td><td><span class="clan-tag" style="background:var(--protocol)">PROTOCOL</span></td><td>7→9</td><td>5→7</td><td>Executive Order: Cancel all + +4 POD. Cannot be nullified.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- 07 ECONOMY -->
+<section class="section" id="economy">
+  <div class="section-label">07 — Economy</div>
+  <h2>FLUX — The Currency of Shardstate</h2>
+
+  <p><strong>FLUX</strong> is the premium currency of Shardstate. It is priced <strong>1:1 with USD</strong> — 1 FLUX = $1. FLUX is used to purchase card packs, cosmetics, and the Premium Battle Pass. All purchases are <strong>server-authoritative</strong>: the frontend opens checkout, but rewards are granted by webhook/RPC only.</p>
+
+  <div class="econ-grid">
+    <div class="econ-card">
+      <h4>Card Packs</h4>
+      <p>Purchased with FLUX only. Contain randomized cards from the 144 clan pool across all rarities. Available until on-chain tournament/token flows go live.</p>
+    </div>
+    <div class="econ-card">
+      <h4>Battle Pass</h4>
+      <p>Free track available to all. <strong>Premium Battle Pass</strong> costs <span class="price">20 FLUX</span> and must be activated server-side. Unlocks exclusive cosmetics and accelerated progression.</p>
+    </div>
+    <div class="econ-card">
+      <h4>Trading</h4>
+      <p>Clan cards are <strong>tradeable</strong> between players. TITANS and Grand Legendaries are <strong>not tradeable</strong> and not NFTs — they're earned through gameplay only.</p>
+    </div>
+    <div class="econ-card">
+      <h4>Server-Authoritative</h4>
+      <p>Frontend never determines purchase amounts. Every payment provider event is stored in <code>purchases.raw</code> for auditability. Granted perks tracked in <code>entitlements</code>.</p>
+    </div>
+  </div>
+
+  <div class="lore-quote">"FLUX is priced 1:1 with USD. Premium Battle Pass costs 20 FLUX. Packs are paid with FLUX only until on-chain tournament/token flows are ready."</div>
+</section>
+
+<div class="divider"></div>
+
+<!-- 08 PVP -->
+<section class="section" id="pvp">
+  <div class="section-label">08 — PvP &amp; Matchmaking</div>
+  <h2>Competitive Play</h2>
+
+  <p>Shardstate PvP is <strong>real-time 1v1</strong>. Matchmaking and finalization are <strong>Supabase-authoritative</strong> — the server is the source of truth. Realtime channels handle live actions, but the client tolerates missed events through a <strong>polling fallback</strong> mechanism.</p>
+
+  <div class="mechanic-grid">
+    <div class="mechanic-block">
+      <h4>Matchmaking</h4>
+      <p>Never leaves a player stuck indefinitely. Timeout protection ensures matches either start or gracefully cancel.</p>
+    </div>
+    <div class="mechanic-block">
+      <h4>Surrender</h4>
+      <p>Counts as abandon and finalizes through the normal PvP path. Uses in-app modals — never browser-native alerts for critical game actions.</p>
+    </div>
+    <div class="mechanic-block">
+      <h4>Combat UI Principles</h4>
+      <p>Instant feedback. Clear damage resolution. No ambiguous waiting states. Opponent cards may be inspected. Timers create pressure without hiding information.</p>
+    </div>
+    <div class="mechanic-block">
+      <h4>Localization</h4>
+      <p>Combat UI supports Spanish and English. Round = Ronda, Pulse = Pulsos, Clash = Combate, Surrender = Rendirse.</p>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- 09 ROADMAP -->
+<section class="section" id="roadmap">
+  <div class="section-label">09 — Roadmap &amp; Web3 Vision</div>
+  <h2>What Comes Next</h2>
+
+  <p>Shardstate is currently <strong>off-chain</strong>. The game is fully playable as a web application. The architecture is designed so that <strong>ownership, tournaments, and ranked modes can later move on-chain cleanly</strong> — without blocking current UX on future assumptions.</p>
+
+  <div class="flow">
+    <div class="flow-step"><div class="step-num">PHASE 1</div><div class="step-title">Core Game</div><div class="step-desc">TCG + PvP live</div></div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step"><div class="step-num">PHASE 2</div><div class="step-title">Economy</div><div class="step-desc">FLUX + Battle Pass</div></div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step"><div class="step-num">PHASE 3</div><div class="step-title">Ranked</div><div class="step-desc">Competitive ladder</div></div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step"><div class="step-num">PHASE 4</div><div class="step-title">On-Chain</div><div class="step-desc">Token + NFT cards</div></div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step"><div class="step-num">PHASE 5</div><div class="step-title">Tournaments</div><div class="step-desc">Esports ready</div></div>
+  </div>
+
+  <p>The Web3 transition is designed to be additive — current off-chain players won't lose progress or functionality. On-chain features will layer on top: verifiable ownership, tournament prize pools, and decentralized governance for balance decisions.</p>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">SHARD<span style="color:var(--accent)">STATE</span></div>
+  <p>The UI should feel like a controlled system extracting value from players: readable, sharp, oppressive, and built for function.</p>
+  <p style="margin-top:1rem; font-size:0.7rem; color:#444;">SHARDSTATE Whitepaper v1.0 — 2025</p>
+</footer>
+
+<script>
+// CARD DATA (embedded from cards.js)
+const CLANS_DATA = {
+  nexus: {
+    name:'NEXUS', color:'#6B5CE7', bonus:'−2 ATQ rival (mín. 5)',
+    cards: [
+      {name:'Skrell',stars:2,rar:'C',pow:[2,4],dmg:[1,2],ability:'Weaken: −1 ATQ rival'},
+      {name:'Nyx',stars:3,rar:'U',pow:[4,7],dmg:[2,3],ability:'Poison 1 for 2 rounds on win'},
+      {name:'Denza',stars:3,rar:'U',pow:[5,7],dmg:[1,2],ability:'Protect Ability: immune to cancellation'},
+      {name:'Grimore',stars:4,rar:'R',pow:[6,8],dmg:[3,5],ability:'Copy Bonus: copies rival clan bonus'},
+      {name:'Patch',stars:2,rar:'C',pow:[3,5],dmg:[2,3],ability:'Brawl: +1 POD per NEXUS played'},
+      {name:'Krex',stars:3,rar:'U',pow:[5,7],dmg:[2,4],ability:'Backlash: rival loses 2 life on your loss'},
+      {name:'Lyrae',stars:3,rar:'U',pow:[4,6],dmg:[3,4],ability:'Trust: +2 POD if you won last round'},
+      {name:'Voltz',stars:4,rar:'R',pow:[7,8],dmg:[2,4],ability:'−3 ATQ rival (mín. 5)'},
+      {name:'Shrae',stars:2,rar:'C',pow:[2,4],dmg:[2,3],ability:'Recover 2 Pulsos on KO'},
+      {name:'Drix',stars:3,rar:'U',pow:[5,7],dmg:[3,4],ability:'Reprisal: +3 POD if rival used 3+ Pulsos'},
+      {name:'Cipher',stars:4,rar:'R',pow:[6,9],dmg:[4,5],ability:'−4 ATQ rival (mín. 3)'},
+      {name:'AXIARCH-0',stars:4,rar:'M',pow:[7,9],dmg:[5,6],ability:'−5 ATQ rival (mín. 1). KO: recover 3 Pulsos'},
+    ]
+  },
+  tidecall: {
+    name:'TIDECALL', color:'#00B4D8', bonus:'+1 Pulso per round won',
+    cards: [
+      {name:'Calyx',stars:2,rar:'C',pow:[3,5],dmg:[1,2],ability:'Courage: +2 POD if you play first'},
+      {name:'Brine',stars:2,rar:'C',pow:[2,4],dmg:[2,3],ability:'Care 1: recover 1 life on loss'},
+      {name:'Tessara',stars:3,rar:'U',pow:[5,7],dmg:[2,3],ability:'Regen 1: recover 1 life per round'},
+      {name:'Undrek',stars:3,rar:'U',pow:[4,6],dmg:[3,4],ability:'Life per Damage: +1 life per dmg on win'},
+      {name:'Mara',stars:4,rar:'R',pow:[6,8],dmg:[3,5],ability:'Regen 2 + Courage: +2 POD if first'},
+      {name:'Coa',stars:3,rar:'U',pow:[5,7],dmg:[2,3],ability:'+1 Pulso on win (stacks with bonus)'},
+      {name:'Drifta',stars:2,rar:'C',pow:[3,5],dmg:[2,3],ability:'Equalizer: POD = rival POD if better'},
+      {name:'Pelagia',stars:3,rar:'U',pow:[4,6],dmg:[4,5],ability:'Killshot: +2 dmg if rival ≤2 life'},
+      {name:'Swell',stars:2,rar:'C',pow:[2,4],dmg:[3,4],ability:'Support: +1 POD per TIDECALL played'},
+      {name:'Nereid',stars:4,rar:'R',pow:[6,8],dmg:[2,4],ability:'Regen 3: recover 3 life per round'},
+      {name:'Korai',stars:3,rar:'U',pow:[5,7],dmg:[3,4],ability:'Per Pillz Left: +1 POD per Pulso remaining'},
+      {name:'THALASSA',stars:4,rar:'M',pow:[7,9],dmg:[4,7],ability:'Regen 3 + +2 Pulsos on round win'},
+    ]
+  },
+  ashborn: {
+    name:'ASHBORN', color:'#FF6B35', bonus:'+2 Damage on round win',
+    cards: [
+      {name:'Ignar',stars:2,rar:'C',pow:[3,5],dmg:[2,4],ability:'Colapso costs 1 Pulso less'},
+      {name:'Vestara',stars:3,rar:'U',pow:[4,6],dmg:[3,5],ability:'Brawl DMG: +1 DMG per ASHBORN played'},
+      {name:'Pyrex',stars:3,rar:'U',pow:[5,7],dmg:[2,4],ability:'Poison 2 for 2 rounds on win'},
+      {name:'Ashrel',stars:4,rar:'R',pow:[6,8],dmg:[4,6],ability:'+3 Damage on win'},
+      {name:'Comb',stars:2,rar:'C',pow:[2,4],dmg:[3,5],ability:'Backlash: rival loses 1 life on your loss'},
+      {name:'Flare',stars:3,rar:'U',pow:[5,7],dmg:[3,4],ability:'Courage: +3 Damage if you play first'},
+      {name:'Char',stars:2,rar:'C',pow:[3,5],dmg:[2,3],ability:'Reprisal: +2 POD if rival went first'},
+      {name:'Smolder',stars:3,rar:'U',pow:[4,6],dmg:[4,5],ability:'Growth DMG: +1 DMG per round'},
+      {name:'Cinder',stars:4,rar:'R',pow:[7,9],dmg:[3,5],ability:'+4 Damage on win (+6 with bonus)'},
+      {name:'Soot',stars:2,rar:'C',pow:[2,4],dmg:[2,3],ability:'Equalizer: DMG = rival DMG if better'},
+      {name:'Pyress',stars:3,rar:'U',pow:[5,7],dmg:[3,5],ability:'Killshot: +3 DMG if rival ≤3 life'},
+      {name:'INFERNUS',stars:4,rar:'M',pow:[7,9],dmg:[6,8],ability:'+5 DMG on win. With Colapso: +7. Max DMG.'},
+    ]
+  },
+  errvoid: {
+    name:'ERRVOID', color:'#B5179E', bonus:'Cancel rival ability',
+    cards: [
+      {name:'Void',stars:2,rar:'C',pow:[3,5],dmg:[2,3],ability:'Stop own: cancel self for +3 POD'},
+      {name:'Kernel',stars:3,rar:'U',pow:[5,7],dmg:[1,2],ability:'Cancel Bonus: nullify rival clan bonus'},
+      {name:'Raze',stars:3,rar:'U',pow:[4,6],dmg:[3,4],ability:'Cancel Ability: nullify rival ability'},
+      {name:'Blk',stars:2,rar:'C',pow:[2,4],dmg:[3,4],ability:'Poison 1 for 2 rounds on win'},
+      {name:'Nullify',stars:4,rar:'R',pow:[6,8],dmg:[2,3],ability:'Cancel Bonus + Cancel Ability'},
+      {name:'Patch.exe',stars:3,rar:'U',pow:[5,7],dmg:[2,3],ability:'Copy Ability: copies cancelled ability'},
+      {name:'Erase',stars:2,rar:'C',pow:[3,5],dmg:[1,2],ability:'Backlash: cancel own ability on loss'},
+      {name:'Override',stars:3,rar:'U',pow:[4,6],dmg:[4,5],ability:'Impose: choose which card rival plays'},
+      {name:'Corrupt',stars:4,rar:'R',pow:[6,8],dmg:[3,4],ability:'Degrowth: rival loses 1 POD per round'},
+      {name:'Vex.0',stars:2,rar:'C',pow:[2,4],dmg:[2,3],ability:'Protect Bonus: your bonus can\'t be cancelled'},
+      {name:'Malware',stars:3,rar:'U',pow:[5,7],dmg:[3,4],ability:'Cancel Bonus + −1 POD to rival'},
+      {name:'N_VOID',stars:4,rar:'M',pow:[7,9],dmg:[3,4],ability:'Cancel ALL rival (bonus+ability) + copy bonus'},
+    ]
+  },
+  vault: {
+    name:'VAULT', color:'#F7B731', bonus:'+8 ATQ base (no Pulsos needed)',
+    cards: [
+      {name:'Valdric',stars:2,rar:'C',pow:[3,5],dmg:[2,3],ability:'Courage: +2 POD if you play first'},
+      {name:'Seraphine',stars:3,rar:'U',pow:[5,7],dmg:[3,4],ability:'Life per Damage: +1 life per dmg on win'},
+      {name:'Auris',stars:3,rar:'U',pow:[4,6],dmg:[2,3],ability:'Protect Ability: immune to cancellation'},
+      {name:'Monnet',stars:4,rar:'R',pow:[6,8],dmg:[4,5],ability:'Cancel Bonus: rival loses clan bonus'},
+      {name:'Caela',stars:2,rar:'C',pow:[2,4],dmg:[3,4],ability:'Support DMG: +1 DMG per VAULT played'},
+      {name:'Renaud',stars:3,rar:'U',pow:[5,7],dmg:[2,3],ability:'Reprisal: +4 POD if rival went first'},
+      {name:'Isolde',stars:3,rar:'U',pow:[4,6],dmg:[4,5],ability:'Equalizer: POD = rival POD if better'},
+      {name:'Bertrand',stars:2,rar:'C',pow:[3,5],dmg:[3,4],ability:'Brawl: +1 POD per VAULT in deck'},
+      {name:'Mireille',stars:4,rar:'R',pow:[7,9],dmg:[3,5],ability:'+2 life per round won'},
+      {name:'Duval',stars:2,rar:'C',pow:[2,4],dmg:[2,3],ability:'Protect Power: POD cannot be reduced'},
+      {name:'Celestine',stars:3,rar:'U',pow:[5,7],dmg:[3,4],ability:'Growth DMG: +1 DMG per round'},
+      {name:'LE GRAND',stars:4,rar:'M',pow:[8,10],dmg:[5,6],ability:'+8 ATQ + Cancel all rival. Highest ATQ.'},
+    ]
+  },
+  mycelium: {
+    name:'MYCELIUM', color:'#2ECC71', bonus:'Poison 1 on round win',
+    cards: [
+      {name:'Myc',stars:2,rar:'C',pow:[3,5],dmg:[2,3],ability:'Poison 2 for 2 rounds (with bonus = 3)'},
+      {name:'Rhizo',stars:3,rar:'U',pow:[4,6],dmg:[3,4],ability:'Toxin: −1 life if rival is poisoned'},
+      {name:'Luxen',stars:3,rar:'U',pow:[5,7],dmg:[2,3],ability:'Care 2: recover 2 life if rival has no ability'},
+      {name:'Bract',stars:2,rar:'C',pow:[2,4],dmg:[3,4],ability:'Growth DMG: +1 DMG per round'},
+      {name:'Tendra',stars:4,rar:'R',pow:[6,8],dmg:[3,5],ability:'Poison 3 for 3 rounds (with bonus = 4)'},
+      {name:'Molder',stars:3,rar:'U',pow:[4,6],dmg:[2,3],ability:'Dope 2: −2 Damage to rival (min 1)'},
+      {name:'Sprika',stars:2,rar:'C',pow:[3,5],dmg:[2,3],ability:'Backlash: rival gets Poison 1 on your loss'},
+      {name:'Verdex',stars:3,rar:'U',pow:[5,7],dmg:[3,4],ability:'Support Poison: +1 Poison per MYCELIUM ally'},
+      {name:'Mycelx',stars:4,rar:'R',pow:[6,8],dmg:[4,5],ability:'Regen 2 while rival is poisoned'},
+      {name:'Ferma',stars:2,rar:'C',pow:[2,4],dmg:[2,3],ability:'Recover 2 Pulsos on KO'},
+      {name:'Hyphae',stars:3,rar:'U',pow:[5,7],dmg:[3,4],ability:'Symmetry: if same DMG, Poison +2'},
+      {name:'SPORICUS',stars:4,rar:'M',pow:[7,9],dmg:[5,6],ability:'Poison 5 for 3 rounds. Immune to cancel.'},
+    ]
+  },
+  ironpact: {
+    name:'IRONPACT', color:'#E74C3C', bonus:'+2 POD if rival has more DMG',
+    cards: [
+      {name:'Skar',stars:2,rar:'C',pow:[4,6],dmg:[2,3],ability:'Brawl: +1 POD per IRONPACT played'},
+      {name:'Druun',stars:3,rar:'U',pow:[5,7],dmg:[3,4],ability:'Courage: +3 POD if you play first'},
+      {name:'Vael',stars:3,rar:'U',pow:[6,8],dmg:[2,3],ability:'+3 POD if rival DMG ≥5'},
+      {name:'Ripper',stars:4,rar:'R',pow:[7,9],dmg:[3,5],ability:'+4 POD if rival has more DMG'},
+      {name:'Mox',stars:2,rar:'C',pow:[4,6],dmg:[3,4],ability:'Support DMG: +1 DMG per IRONPACT ally'},
+      {name:'Wrekk',stars:3,rar:'U',pow:[5,7],dmg:[2,3],ability:'Reprisal: +2 POD next round on loss'},
+      {name:'Thurak',stars:2,rar:'C',pow:[3,5],dmg:[3,4],ability:'Equalizer: POD = rival POD if better'},
+      {name:'Grael',stars:3,rar:'U',pow:[6,8],dmg:[3,4],ability:'Backlash: rival −2 life on your loss'},
+      {name:'Krait',stars:4,rar:'R',pow:[7,9],dmg:[2,4],ability:'+5 POD if rival DMG ≥4'},
+      {name:'Braxa',stars:2,rar:'C',pow:[3,5],dmg:[2,3],ability:'Killshot: +2 DMG if rival ≤2 life'},
+      {name:'Dravox',stars:3,rar:'U',pow:[5,7],dmg:[4,5],ability:'Growth: +1 POD and +1 DMG per round'},
+      {name:'WARLORD K',stars:4,rar:'M',pow:[8,10],dmg:[5,6],ability:'+6 POD if rival DMG ≥3. Highest POD base.'},
+    ]
+  },
+  synthos: {
+    name:'SYNTHOS', color:'#3498DB', bonus:'Copy rival ability on win',
+    cards: [
+      {name:'Axiom',stars:2,rar:'C',pow:[3,5],dmg:[2,3],ability:'Copy rival ability on win'},
+      {name:'Tessla',stars:3,rar:'U',pow:[4,6],dmg:[3,4],ability:'Copy ability + Cancel Bonus'},
+      {name:'Vren',stars:3,rar:'U',pow:[5,7],dmg:[2,3],ability:'Copy ability + +2 POD if attack type'},
+      {name:'Quanta',stars:4,rar:'R',pow:[6,8],dmg:[3,5],ability:'Copy ability amplified ×1.5'},
+      {name:'Lira',stars:2,rar:'C',pow:[2,4],dmg:[3,4],ability:'Copy Bonus: use rival bonus if better'},
+      {name:'Drix-7',stars:3,rar:'U',pow:[5,7],dmg:[3,4],ability:'Copy ability + remember for next round'},
+      {name:'Arka',stars:2,rar:'C',pow:[3,5],dmg:[2,3],ability:'Support: +1 POD per unique ability copied'},
+      {name:'Syntex',stars:3,rar:'U',pow:[4,6],dmg:[4,5],ability:'Copy ability + Regen 1 if defensive'},
+      {name:'Miren',stars:4,rar:'R',pow:[7,9],dmg:[2,4],ability:'Copy + deny rival from reusing it'},
+      {name:'Caliber',stars:2,rar:'C',pow:[2,4],dmg:[2,3],ability:'Recover 2 Pulsos if copied recovery ability'},
+      {name:'Praxis',stars:3,rar:'U',pow:[5,7],dmg:[3,4],ability:'Copy + apply instantly, no extra cost'},
+      {name:'ARCHON',stars:4,rar:'M',pow:[7,9],dmg:[5,7],ability:'Copy ability + bonus simultaneously'},
+    ]
+  },
+  loopkin: {
+    name:'LOOPKIN', color:'#9B59B6', bonus:'+1 Pulso per round from round 2',
+    cards: [
+      {name:'Chrono',stars:2,rar:'C',pow:[3,5],dmg:[2,3],ability:'Courage: +2 POD if you play first'},
+      {name:'Loopex',stars:3,rar:'U',pow:[4,6],dmg:[3,4],ability:'Recover 2 Pulsos on late win (R3-4)'},
+      {name:'Deja',stars:3,rar:'U',pow:[5,7],dmg:[2,3],ability:'Reprisal: +3 POD if rival went first'},
+      {name:'Veil',stars:4,rar:'R',pow:[6,8],dmg:[3,5],ability:'Per Pillz Left ×2: +2 POD per Pulso left'},
+      {name:'Rift',stars:2,rar:'C',pow:[2,4],dmg:[3,4],ability:'Trust: +3 POD if you won last round'},
+      {name:'Warp',stars:3,rar:'U',pow:[5,7],dmg:[3,4],ability:'Growth: +1 POD and +1 DMG per round'},
+      {name:'Echon',stars:2,rar:'C',pow:[3,5],dmg:[2,3],ability:'Copy own ability from previous round'},
+      {name:'Stasis',stars:3,rar:'U',pow:[4,6],dmg:[4,5],ability:'Protect Power: POD cannot be reduced'},
+      {name:'Nexum',stars:4,rar:'R',pow:[6,8],dmg:[4,6],ability:'+1 Pulso in rounds 2, 3 and 4'},
+      {name:'Phase',stars:2,rar:'C',pow:[2,4],dmg:[2,3],ability:'Equalizer: POD = rival POD'},
+      {name:'Paradox',stars:3,rar:'U',pow:[5,7],dmg:[3,4],ability:'Symmetry: if same POD, your DMG ×2'},
+      {name:'CHRONOVEX',stars:4,rar:'M',pow:[7,9],dmg:[4,6],ability:'+2 Pulsos R2-4. Per Pillz Left: +2 POD/Pulso'},
+    ]
+  },
+  phantom: {
+    name:'PHANTOM', color:'#1ABC9C', bonus:'−1 POD to rival (min. 1)',
+    cards: [
+      {name:'Mirage',stars:2,rar:'C',pow:[4,6],dmg:[1,2],ability:'Weaken POD extra on Courage'},
+      {name:'Spectr',stars:3,rar:'U',pow:[5,7],dmg:[2,3],ability:'−1 POD rival + Courage: +2 POD'},
+      {name:'Kaen',stars:3,rar:'U',pow:[4,6],dmg:[3,4],ability:'Reprisal: −2 POD extra to rival'},
+      {name:'Lurk',stars:4,rar:'R',pow:[6,8],dmg:[2,3],ability:'−2 POD permanent to rival this round'},
+      {name:'Fader',stars:2,rar:'C',pow:[3,5],dmg:[2,3],ability:'Brawl: +1 POD per PHANTOM ally'},
+      {name:'Cipher-S',stars:3,rar:'U',pow:[5,7],dmg:[3,4],ability:'Cancel Bonus + −1 POD additional'},
+      {name:'Wraith',stars:2,rar:'C',pow:[3,5],dmg:[1,2],ability:'Symmetry: if same POD, PHANTOM auto-wins'},
+      {name:'Trace',stars:3,rar:'U',pow:[4,6],dmg:[3,4],ability:'Trust: +3 POD if you won last round'},
+      {name:'Phantom-9',stars:4,rar:'R',pow:[6,8],dmg:[3,4],ability:'−3 POD to rival this round'},
+      {name:'Whisper',stars:2,rar:'C',pow:[2,4],dmg:[2,3],ability:'Courage: −2 POD to rival if first'},
+      {name:'Shade',stars:3,rar:'U',pow:[5,7],dmg:[2,3],ability:'Growth: −1 POD additional per round'},
+      {name:'NULLSHADOW',stars:4,rar:'M',pow:[7,9],dmg:[2,3],ability:'−4 POD rival. Cancel Bonus. Total control.'},
+    ]
+  },
+  frequenz: {
+    name:'FREQUENZ', color:'#F39C12', bonus:'+2 Pulsos on KO',
+    cards: [
+      {name:'Haze',stars:2,rar:'C',pow:[3,5],dmg:[3,4],ability:'Recover 2 Pulsos on KO'},
+      {name:'Chromex',stars:3,rar:'U',pow:[5,7],dmg:[2,3],ability:'Colapso costs 2 Pulsos less'},
+      {name:'Riff',stars:3,rar:'U',pow:[4,6],dmg:[4,5],ability:'Backlash: rival loses 2 Pulsos on your loss'},
+      {name:'Lumen',stars:4,rar:'R',pow:[6,8],dmg:[3,5],ability:'+3 Pulsos on KO (stacks to +5 total)'},
+      {name:'Spark',stars:2,rar:'C',pow:[3,5],dmg:[2,3],ability:'Courage: +3 POD if you play first'},
+      {name:'Beat',stars:3,rar:'U',pow:[5,7],dmg:[3,4],ability:'Per Pillz Left: +2 DMG per Pulso left'},
+      {name:'Strobo',stars:2,rar:'C',pow:[2,4],dmg:[3,4],ability:'Symmetry: if same POD, rival −2 POD'},
+      {name:'Verse',stars:3,rar:'U',pow:[4,6],dmg:[3,4],ability:'Trust: +3 POD if you won last round'},
+      {name:'Flux-P',stars:4,rar:'R',pow:[7,9],dmg:[2,4],ability:'+4 Pulsos on KO. Near-full reset.'},
+      {name:'Echo-P',stars:2,rar:'C',pow:[3,5],dmg:[2,3],ability:'Growth DMG: +1 DMG per round'},
+      {name:'Resonant',stars:3,rar:'U',pow:[5,7],dmg:[3,4],ability:'Killshot: +4 Pulsos if rival ≤2 life'},
+      {name:'MAESTRA',stars:4,rar:'M',pow:[7,9],dmg:[5,6],ability:'+6 Pulsos on KO. Only full reset card.'},
+    ]
+  },
+  protocol: {
+    name:'PROTOCOL', color:'#7F8C8D', bonus:'Immune to ability cancellation',
+    cards: [
+      {name:'Marshal',stars:2,rar:'C',pow:[4,6],dmg:[2,3],ability:'Protect Ability (stacks with bonus)'},
+      {name:'Decree',stars:3,rar:'U',pow:[5,7],dmg:[2,3],ability:'Cancel rival Ability (PROTOCOL immune)'},
+      {name:'Axiarch',stars:3,rar:'U',pow:[5,7],dmg:[3,4],ability:'Cancel Bonus + Protect own Ability'},
+      {name:'Warden',stars:4,rar:'R',pow:[6,8],dmg:[4,6],ability:'Protect all + +3 POD'},
+      {name:'Legate',stars:2,rar:'C',pow:[3,5],dmg:[3,4],ability:'Brawl: +1 POD per PROTOCOL in team'},
+      {name:'Praetor',stars:3,rar:'U',pow:[5,7],dmg:[2,3],ability:'Reprisal: +4 POD if you lost'},
+      {name:'Edikt',stars:2,rar:'C',pow:[3,5],dmg:[2,3],ability:'Courage: +2 POD if you play first'},
+      {name:'Tribunal',stars:3,rar:'U',pow:[4,6],dmg:[4,5],ability:'Symmetry: if same POD, PROTOCOL auto-wins'},
+      {name:'Codex',stars:4,rar:'R',pow:[6,8],dmg:[3,5],ability:'Cancel all + Protect all own'},
+      {name:'Sentinel-X',stars:2,rar:'C',pow:[3,5],dmg:[2,3],ability:'Trust: +3 POD if you won last round'},
+      {name:'Mandate',stars:3,rar:'U',pow:[5,7],dmg:[3,4],ability:'Impose: choose rival\'s card this round'},
+      {name:'IMPERATOR',stars:4,rar:'M',pow:[8,10],dmg:[5,6],ability:'Protect all + Cancel all + +2 POD. Indestructible.'},
+    ]
+  },
+};
+
+// Render card tables
+function renderClanTable(clanKey) {
+  const clan = CLANS_DATA[clanKey];
+  let html = `<div class="card-table-wrap"><table>
+    <thead><tr>
+      <th>Name</th><th>★</th><th>Rar</th><th>POD</th><th>DMG</th><th>Ability</th>
+    </tr></thead><tbody>`;
+  clan.cards.forEach(c => {
+    const rarClass = c.rar === 'M' ? 'rarity-M' : c.rar === 'R' ? 'rarity-R' : c.rar === 'U' ? 'rarity-U' : 'rarity-C';
+    html += `<tr>
+      <td><strong>${c.name}</strong></td>
+      <td>${'★'.repeat(c.stars)}</td>
+      <td><span class="${rarClass}">${c.rar}</span></td>
+      <td style="font-family:'JetBrains Mono',monospace;font-size:0.78rem">${c.pow[0]}→${c.pow[1]}</td>
+      <td style="font-family:'JetBrains Mono',monospace;font-size:0.78rem">${c.dmg[0]}→${c.dmg[1]}</td>
+      <td style="font-size:0.78rem">${c.ability}</td>
+    </tr>`;
+  });
+  html += '</tbody></table></div>';
+  html += `<div style="margin-top:0.5rem;font-size:0.75rem;color:var(--text-2)">
+    <span class="clan-tag" style="background:${clan.color}">${clan.name}</span>
+    <span style="margin-left:0.5rem">Clan Bonus: <strong style="color:var(--text-1)">${clan.bonus}</strong></span>
+  </div>`;
+  return html;
+}
+
+// Init tabs
+document.addEventListener('DOMContentLoaded', () => {
+  const content = document.getElementById('cardTabContent');
+  const clans = Object.keys(CLANS_DATA);
+
+  // Create all panels
+  clans.forEach(key => {
+    const panel = document.createElement('div');
+    panel.className = 'tab-panel' + (key === 'nexus' ? ' active' : '');
+    panel.id = 'panel-' + key;
+    panel.innerHTML = renderClanTable(key);
+    content.appendChild(panel);
+  });
+
+  // Tab switching
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('panel-' + btn.dataset.tab).classList.add('active');
+    });
+  });
+});
+</script>
+
+</body>
+</html>
